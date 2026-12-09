@@ -17,7 +17,6 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.kordamp.ikonli.fontawesome5.FontAwesomeSolid;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -33,6 +32,8 @@ public class HelloApplication extends Application {
     private RadioButton radioFeminin;
     private ComboBox<String> comboActivite;
     private Label messageErreur;
+    private StackPane racine;
+    private VBox carteFormulaire;
 
     @Override
     public void start(Stage fenetre) {
@@ -124,13 +125,14 @@ public class HelloApplication extends Application {
         boiteBoutons.getChildren().addAll(boutonValider, boutonEffacer);
 
         // ----- Assemblage -----
-        VBox carte = new VBox(20);
-        carte.getStyleClass().add("carte");
-        carte.setMaxWidth(540);
-        carte.setMaxHeight(Region.USE_PREF_SIZE);
-        carte.getChildren().addAll(titre, sousTitre, grille, messageErreur, boiteBoutons);
+        // ----- Assemblage -----
+        carteFormulaire = new VBox(20);
+        carteFormulaire.getStyleClass().add("carte");
+        carteFormulaire.setMaxWidth(540);
+        carteFormulaire.setMaxHeight(Region.USE_PREF_SIZE);
+        carteFormulaire.getChildren().addAll(titre, sousTitre, grille, messageErreur, boiteBoutons);
 
-        StackPane racine = new StackPane(carte);
+        racine = new StackPane(carteFormulaire);
         racine.getStyleClass().add("fond");
         racine.setPadding(new Insets(30));
 
@@ -182,7 +184,7 @@ public class HelloApplication extends Application {
         }
 
         // 6. Ouvrir la fenêtre de confirmation
-        ouvrirFenetreConfirmation(nom, prenom, email, telephone, sexe, activite);
+        afficherConfirmation(nom, prenom, email, telephone, sexe, activite);
     }
 
     // ----- Clic sur Effacer -----
@@ -206,10 +208,8 @@ public class HelloApplication extends Application {
     }
 
     // ----- Deuxième fenêtre : confirmation -----
-    private void ouvrirFenetreConfirmation(String nom, String prenom, String email,
-                                           String telephone, String sexe, String activite) {
-
-        Stage fenetre = new Stage();
+    private void afficherConfirmation(String nom, String prenom, String email,
+                                      String telephone, String sexe, String activite) {
 
         Label titre = new Label("Informations enregistrées");
         titre.setGraphic(new FontIcon(FontAwesomeSolid.CHECK_CIRCLE));
@@ -232,28 +232,21 @@ public class HelloApplication extends Application {
         Button boutonFermer = new Button("Fermer");
         boutonFermer.setGraphic(new FontIcon(FontAwesomeSolid.TIMES));
         boutonFermer.getStyleClass().add("bouton-principal");
-        boutonFermer.setOnAction(e -> fenetre.close());
+        boutonFermer.setOnAction(e -> {
+            effacer();
+            racine.getChildren().setAll(carteFormulaire);
+        });
 
         HBox boiteBouton = new HBox(boutonFermer);
         boiteBouton.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox carte = new VBox(20);
-        carte.getStyleClass().add("carte");
-        carte.setMaxWidth(400);
-        carte.setMaxHeight(Region.USE_PREF_SIZE);
-        carte.getChildren().addAll(titre, bienvenue, infos, boiteBouton);
+        VBox carteConfirmation = new VBox(20);
+        carteConfirmation.getStyleClass().add("carte");
+        carteConfirmation.setMaxWidth(540);
+        carteConfirmation.setMaxHeight(Region.USE_PREF_SIZE);
+        carteConfirmation.getChildren().addAll(titre, bienvenue, infos, boiteBouton);
 
-        StackPane racine = new StackPane(carte);
-        racine.getStyleClass().add("fond");
-        racine.setPadding(new Insets(30));
-
-        Scene scene = new Scene(racine, 460, 560);
-        scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
-
-        fenetre.setTitle("Inscription enregistrée");
-        fenetre.setScene(scene);
-        fenetre.initModality(Modality.APPLICATION_MODAL);
-        fenetre.showAndWait();
+        racine.getChildren().setAll(carteConfirmation);
     }
 
     // Ajoute une ligne "intitulé : valeur" dans une grille
